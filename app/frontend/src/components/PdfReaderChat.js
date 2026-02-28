@@ -195,6 +195,7 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
         results: response.data.results,
         successful: response.data.successful,
         failed: response.data.failed,
+        audiobookUrl: response.data.audiobook_url,
         timestamp: new Date().toLocaleTimeString()
       };
       setHistory(prev => [...prev, assistantMessage]);
@@ -220,12 +221,13 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
   };
 
   const downloadAllAudio = (results) => {
-    results.forEach((result, idx) => {
-      if (result.success) {
-        setTimeout(() => {
-          window.open(`http://localhost:5000${result.audio_url}`, '_blank');
-        }, idx * 500);
-      }
+    results.filter(r => r.success).forEach((result, idx) => {
+      setTimeout(() => {
+        const link = document.createElement('a');
+        link.href = result.audio_url;
+        link.download = `chunk_${result.index + 1}.wav`;
+        link.click();
+      }, idx * 200);
     });
     toast.success('Downloading all files...');
   };
@@ -521,13 +523,32 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
                             <div className="font-medium text-gray-800">
                               🎵 Generated {message.successful} audio files
                             </div>
-                            <button
-                              onClick={() => downloadAllAudio(message.results)}
-                              className="text-xs text-blue-600 hover:text-blue-800 font-medium"
-                            >
-                              Download All
-                            </button>
+                            <div className="flex space-x-2">
+                              {message.audiobookUrl && (
+                                <a
+                                  href={message.audiobookUrl}
+                                  download="audiobook.wav"
+                                  className="text-xs text-green-600 hover:text-green-800 font-medium bg-green-50 px-2 py-1 rounded"
+                                >
+                                  📖 Download Audiobook
+                                </a>
+                              )}
+                              <button
+                                onClick={() => downloadAllAudio(message.results)}
+                                className="text-xs text-blue-600 hover:text-blue-800 font-medium"
+                              >
+                                Download Chunks
+                              </button>
+                            </div>
                           </div>
+
+                          {/* Full Audiobook Player */}
+                          {message.audiobookUrl && (
+                            <div className="mb-3 p-3 bg-green-50 border border-green-200 rounded-lg">
+                              <div className="text-sm font-medium text-green-800 mb-2">📖 Full Audiobook</div>
+                              <audio controls src={message.audiobookUrl} className="w-full" />
+                            </div>
+                          )}
 
                           <div className="space-y-2 max-h-96 overflow-y-auto">
                             {message.results.filter(r => r.success).map((result, idx) => (
@@ -556,7 +577,7 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
                                 <audio
                                   controls
                                   className="w-full"
-                                  src={`http://localhost:5000${result.audio_url}`}
+                                  src={result.audio_url}
                                 />
                               </div>
                             ))}

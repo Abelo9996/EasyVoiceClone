@@ -461,7 +461,7 @@ function SynthesisPanel({ voices, selectedVoice, onVoiceSelect }) {
               <textarea
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                onKeyPress={(e) => {
+                onKeyDown={(e) => {
                   if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();
                     handleSynthesize();

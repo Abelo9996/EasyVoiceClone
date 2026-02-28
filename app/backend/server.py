@@ -12,9 +12,12 @@ from pathlib import Path
 import uuid
 from TTS.api import TTS
 import torch
+import whisper
 import PyPDF2
 import nltk
 import re
+import numpy as np
+import soundfile as sf
 from io import BytesIO
 from deep_translator import GoogleTranslator
 
@@ -33,6 +36,7 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # Initialize TTS model (singleton)
 tts_model = None
+whisper_model = None
 
 # Download NLTK data for sentence tokenization
 try:
@@ -53,6 +57,102 @@ def get_tts_model():
                        progress_bar=False, 
                        gpu=torch.cuda.is_available())
     return tts_model
+
+def get_whisper_model():
+    """Lazy load Whisper model for speech transcription"""
+    global whisper_model
+    if whisper_model is None:
+        whisper_model = whisper.load_model("base")
+    return whisper_model
+
+# Speaker embedding cache: {audio_file_hash: (gpt_cond_latent, speaker_embedding)}
+_speaker_cache = {}
+
+def _file_hash(path):
+    """Fast hash of audio file for cache key"""
+    h = hashlib.md5()
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(65536), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+def get_speaker_embedding(tts, audio_path):
+    """
+    Get cached speaker embedding for a reference audio file.
+    Avoids recomputing the expensive embedding on every synthesis call.
+    """
+    key = _file_hash(audio_path)
+    if key not in _speaker_cache:
+        gpt_cond_latent, speaker_embedding = tts.synthesizer.tts_model.get_conditioning_latents(
+            audio_path=[audio_path]
+        )
+        _speaker_cache[key] = (gpt_cond_latent, speaker_embedding)
+    return _speaker_cache[key]
+
+def preprocess_reference_audio(audio_path):
+    """
+    Preprocess reference audio for better cloning quality:
+    - Normalize volume (peak normalization)
+    - Trim leading/trailing silence
+    Returns path to preprocessed file (may be same path if no changes needed).
+    """
+    try:
+        data, sr = sf.read(audio_path)
+        
+        # Convert stereo to mono if needed
+        if len(data.shape) > 1:
+            data = np.mean(data, axis=1)
+        
+        # Trim silence (threshold-based)
+        threshold = 0.01 * np.max(np.abs(data))
+        nonsilent = np.where(np.abs(data) > threshold)[0]
+        if len(nonsilent) > 0:
+            # Add small padding (0.1s)
+            pad = int(0.1 * sr)
+            start = max(0, nonsilent[0] - pad)
+            end = min(len(data), nonsilent[-1] + pad)
+            data = data[start:end]
+        
+        # Peak normalize to -1dB
+        peak = np.max(np.abs(data))
+        if peak > 0:
+            target = 10 ** (-1 / 20)  # -1 dB
+            data = data * (target / peak)
+        
+        # Write preprocessed file
+        processed_path = str(audio_path).replace('.wav', '_processed.wav').replace('.mp3', '_processed.wav')
+        sf.write(processed_path, data, sr)
+        return processed_path
+    except Exception as e:
+        print(f"Audio preprocessing warning: {e}")
+        return audio_path
+
+def postprocess_output_audio(output_path):
+    """
+    Post-process synthesized audio:
+    - Normalize volume
+    - Trim trailing silence
+    """
+    try:
+        data, sr = sf.read(output_path)
+        
+        # Trim trailing silence
+        threshold = 0.005 * np.max(np.abs(data))
+        nonsilent = np.where(np.abs(data) > threshold)[0]
+        if len(nonsilent) > 0:
+            pad = int(0.05 * sr)
+            end = min(len(data), nonsilent[-1] + pad)
+            data = data[:end]
+        
+        # Normalize to -1dB
+        peak = np.max(np.abs(data))
+        if peak > 0:
+            target = 10 ** (-1 / 20)
+            data = data * (target / peak)
+        
+        sf.write(output_path, data, sr)
+    except Exception as e:
+        print(f"Output post-processing warning: {e}")
 
 def load_voices_db():
     """Load voices database"""
@@ -290,14 +390,29 @@ def synthesize():
         output_filename = f"{output_id}.wav"
         output_path = OUTPUT_DIR / output_filename
         
-        # Load TTS model and generate
+        # Load TTS model and generate with cached speaker embedding
         tts = get_tts_model()
-        tts.tts_to_file(
+        
+        # Use cached speaker embeddings for faster synthesis
+        gpt_cond_latent, speaker_embedding = get_speaker_embedding(tts, audio_path)
+        
+        # Generate with XTTS inference params for better quality
+        out = tts.synthesizer.tts_model.inference(
             text=text,
-            speaker_wav=audio_path,
             language=language,
-            file_path=str(output_path)
+            gpt_cond_latent=gpt_cond_latent,
+            speaker_embedding=speaker_embedding,
+            temperature=0.65,
+            repetition_penalty=5.0,
+            top_k=50,
+            top_p=0.85,
         )
+        
+        import torchaudio
+        torchaudio.save(str(output_path), torch.tensor(out["wav"]).unsqueeze(0), 24000)
+        
+        # Post-process output
+        postprocess_output_audio(str(output_path))
         
         response_data = {
             'success': True,
@@ -466,6 +581,9 @@ def synthesize_pdf():
     results = []
     tts = get_tts_model()
     
+    # Cache speaker embedding once for all chunks
+    gpt_cond_latent, speaker_embedding = get_speaker_embedding(tts, audio_path)
+    
     print(f"PDF Synthesis: Processing {len(chunks)} chunks with voice {voice_id}")
     print(f"Translation: translate_to={translate_to}, source_lang={source_lang}")
     
@@ -481,12 +599,21 @@ def synthesize_pdf():
             output_filename = f"{output_id}.wav"
             output_path = OUTPUT_DIR / output_filename
             
-            tts.tts_to_file(
+            # Use cached embeddings + better inference params
+            out = tts.synthesizer.tts_model.inference(
                 text=chunk,
-                speaker_wav=audio_path,
                 language=language,
-                file_path=str(output_path)
+                gpt_cond_latent=gpt_cond_latent,
+                speaker_embedding=speaker_embedding,
+                temperature=0.65,
+                repetition_penalty=5.0,
+                top_k=50,
+                top_p=0.85,
             )
+            
+            import torchaudio
+            torchaudio.save(str(output_path), torch.tensor(out["wav"]).unsqueeze(0), 24000)
+            postprocess_output_audio(str(output_path))
             
             result = {
                 'index': idx,
@@ -519,12 +646,40 @@ def synthesize_pdf():
     
     print(f"PDF Synthesis complete: {successful_count} successful, {failed_count} failed")
     
+    # Concatenate all successful audio into one audiobook file
+    audiobook_url = None
+    if successful_count > 1:
+        try:
+            all_audio = []
+            silence = np.zeros(int(0.5 * 24000))  # 0.5s silence between chunks
+            for r in results:
+                if r.get('success'):
+                    chunk_path = OUTPUT_DIR / f"{r['audio_id']}.wav"
+                    data, sr = sf.read(str(chunk_path))
+                    if sr != 24000:
+                        # Resample if needed (unlikely but safe)
+                        import librosa
+                        data = librosa.resample(data, orig_sr=sr, target_sr=24000)
+                    all_audio.append(data)
+                    all_audio.append(silence)
+            
+            if all_audio:
+                combined = np.concatenate(all_audio)
+                audiobook_id = str(uuid.uuid4())
+                audiobook_path = OUTPUT_DIR / f"{audiobook_id}.wav"
+                sf.write(str(audiobook_path), combined, 24000)
+                postprocess_output_audio(str(audiobook_path))
+                audiobook_url = f'/api/audio/{audiobook_id}'
+        except Exception as e:
+            print(f"Audiobook concatenation warning: {e}")
+    
     return jsonify({
         'success': True,
         'results': results,
         'total_chunks': len(chunks),
         'successful': successful_count,
-        'failed': failed_count
+        'failed': failed_count,
+        'audiobook_url': audiobook_url
     })
 
 @app.route('/api/languages', methods=['GET'])
@@ -639,7 +794,8 @@ def generate_voice_from_prompt():
             'success': True,
             'voice_id': voice_id,
             'preview_url': f'/api/audio/{voice_id}_preview',
-            'message': f'Voice "{voice_name}" generated successfully!'
+            'type': 'remix',
+            'message': f'Voice remix "{voice_name}" created using your base voice with {language} language settings. Note: This creates a variation of your existing voice, not an entirely new one.'
         })
         
     except Exception as e:
@@ -787,18 +943,17 @@ def transform_voice():
         except:
             original_duration = 0
         
-        # Extract text from source audio using speech recognition
-        # For now, we'll use a placeholder text extraction
-        # In production, you would use:
-        # - Whisper AI for speech-to-text
-        # - Google Speech-to-Text API
-        # - Other STT services
+        # Transcribe source audio using Whisper
+        whisper_mdl = get_whisper_model()
+        transcription = whisper_mdl.transcribe(str(source_temp_path))
+        transcribed_text = transcription["text"].strip()
         
-        # Since we don't have STT, we'll create a demo transformation
-        # that uses the target voice to re-speak sample text
-        sample_text = "This is a voice transformation demo. In production, this would contain the transcribed speech from your source audio."
+        if not transcribed_text:
+            if source_temp_path.exists():
+                source_temp_path.unlink()
+            return jsonify({'error': 'Could not transcribe any speech from the source audio. Please ensure the audio contains clear speech.'}), 400
         
-        # Generate output with target voice
+        # Generate output with target voice using transcribed text
         tts = get_tts_model()
         output_id = str(uuid.uuid4())
         output_filename = f"transformed_{output_id}.wav"
@@ -806,13 +961,10 @@ def transform_voice():
         
         # Apply transformations
         # Note: XTTS doesn't directly support pitch/speed/emotion
-        # In production, you would use:
-        # - Audio processing libraries (pydub, librosa, soundfile)
-        # - Emotion-aware TTS models
-        # - Voice conversion models (so-vits-svc, RVC, etc.)
+        # Speed/pitch applied via ffmpeg post-processing when available
         
         tts.tts_to_file(
-            text=sample_text,
+            text=transcribed_text,
             speaker_wav=target_audio_path,
             language=target_voice.get('language', 'en'),
             file_path=str(output_path)
@@ -865,6 +1017,7 @@ def transform_voice():
         return jsonify({
             'success': True,
             'audio_url': f'/api/audio/{output_id}',
+            'transcribed_text': transcribed_text,
             'original_duration': round(original_duration, 2),
             'transformed_duration': round(transformed_duration, 2),
             'settings': {
@@ -872,8 +1025,7 @@ def transform_voice():
                 'pitch': pitch,
                 'emotion': emotion,
                 'intensity': intensity
-            },
-            'note': 'Demo transformation. Production version would include speech-to-text and advanced voice conversion.'
+            }
         })
         
     except Exception as e:
@@ -881,15 +1033,28 @@ def transform_voice():
         import traceback
         traceback.print_exc()
         return jsonify({
-            'error': f'Voice transformation failed: {str(e)}',
-            'note': 'Advanced voice transformation requires additional tools (ffmpeg, Whisper AI, voice conversion models)'
+            'error': f'Voice transformation failed: {str(e)}'
         }), 500
+
+# Serve React frontend build in production
+FRONTEND_BUILD = Path(__file__).parent.parent / "frontend" / "build"
+if FRONTEND_BUILD.exists():
+    from flask import send_from_directory
+    
+    @app.route('/', defaults={'path': ''})
+    @app.route('/<path:path>')
+    def serve_frontend(path):
+        if path and (FRONTEND_BUILD / path).exists():
+            return send_from_directory(str(FRONTEND_BUILD), path)
+        return send_from_directory(str(FRONTEND_BUILD), 'index.html')
 
 if __name__ == '__main__':
     print("🎙️  Easy Voice Clone Server")
     print("=" * 50)
     print(f"Models Directory: {MODELS_DIR}")
     print(f"Output Directory: {OUTPUT_DIR}")
+    if FRONTEND_BUILD.exists():
+        print(f"Frontend Build: {FRONTEND_BUILD}")
     print("Server starting on http://localhost:5000")
     print("=" * 50)
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    app.run(debug=os.environ.get('FLASK_ENV') != 'production', host='0.0.0.0', port=5000)

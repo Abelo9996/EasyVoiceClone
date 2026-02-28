@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  easyvoiceclone:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./models:/app/models
+      - ./output:/app/output
+      - voice-data:/app/app  # voices.json persistence
+    environment:
+      - FLASK_ENV=production
+      - USE_GPU=false
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+    restart: unless-stopped
+
+  # GPU-enabled variant (uncomment to use)
+  # easyvoiceclone-gpu:
+  #   build: .
+  #   ports:
+  #     - "5000:5000"
+  #   volumes:
+  #     - ./models:/app/models
+  #     - ./output:/app/output
+  #     - voice-data:/app/app
+  #   environment:
+  #     - FLASK_ENV=production
+  #     - USE_GPU=true
+  #   deploy:
+  #     resources:
+  #       reservations:
+  #         devices:
+  #           - driver: nvidia
+  #             count: 1
+  #             capabilities: [gpu]
+  #   restart: unless-stopped
+
+volumes:
+  voice-data:

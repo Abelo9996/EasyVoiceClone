@@ -110,9 +110,9 @@ function VoiceDesigner({ voices, onVoiceCreated }) {
         <div className="bg-white rounded-lg shadow-md p-6">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-2xl font-bold text-gray-900">🎨 Voice Designer</h2>
+              <h2 className="text-2xl font-bold text-gray-900">🎨 Voice Remixer</h2>
               <p className="text-sm text-gray-500 mt-1">
-                Create custom AI voices from text descriptions
+                Create voice remixes by combining your uploaded voices with different language and style settings
               </p>
             </div>
             <div className="text-4xl">✨</div>
@@ -287,14 +287,13 @@ function VoiceDesigner({ voices, onVoiceCreated }) {
 
           <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
             <h4 className="font-semibold text-blue-900 text-sm mb-2">
-              📝 Tips for Best Results
+              📝 How Voice Remixing Works
             </h4>
             <ul className="text-xs text-blue-800 space-y-1">
-              <li>• Include age range (e.g., "mid-30s")</li>
-              <li>• Specify accent (e.g., "British", "American")</li>
-              <li>• Describe tone (e.g., "warm", "authoritative")</li>
-              <li>• Add style context (e.g., "professional", "casual")</li>
-              <li>• Be specific but concise</li>
+              <li>• Uses your uploaded voice as a base</li>
+              <li>• Applies different language settings from the prompt</li>
+              <li>• Creates a named variation you can use in synthesis</li>
+              <li>• For truly unique AI voices, integrate ElevenLabs or OpenAI TTS</li>
             </ul>
           </div>
 
@@ -303,7 +302,7 @@ function VoiceDesigner({ voices, onVoiceCreated }) {
               ⚠️ Note
             </h4>
             <p className="text-xs text-yellow-800">
-              Voice generation uses AI and may take 30-60 seconds. The quality depends on the description clarity.
+              This creates voice remixes based on your existing voice library, not entirely new synthetic voices. Generation may take 30-60 seconds.
             </p>
           </div>
         </div>

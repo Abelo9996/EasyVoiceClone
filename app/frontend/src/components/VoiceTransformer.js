@@ -1,10 +1,11 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { useDropzone } from 'react-dropzone';
 
 function VoiceTransformer({ voices }) {
   const [sourceAudio, setSourceAudio] = useState(null);
+  const [sourceAudioUrl, setSourceAudioUrl] = useState(null);
   const [targetVoiceId, setTargetVoiceId] = useState('');
   const [transformedAudio, setTransformedAudio] = useState(null);
   const [transforming, setTransforming] = useState(false);
@@ -23,6 +24,17 @@ function VoiceTransformer({ voices }) {
   const [showHistory, setShowHistory] = useState(false);
   
   const chatEndRef = useRef(null);
+
+  // Manage object URL lifecycle to prevent memory leaks
+  useEffect(() => {
+    if (sourceAudio) {
+      const url = URL.createObjectURL(sourceAudio);
+      setSourceAudioUrl(url);
+      return () => URL.revokeObjectURL(url);
+    } else {
+      setSourceAudioUrl(null);
+    }
+  }, [sourceAudio]);
 
   // Save history to localStorage
   React.useEffect(() => {
@@ -122,6 +134,7 @@ function VoiceTransformer({ voices }) {
           id: Date.now() + 1,
           type: 'assistant',
           audioUrl: response.data.audio_url,
+          transcribedText: response.data.transcribed_text,
           originalDuration: response.data.original_duration,
           transformedDuration: response.data.transformed_duration,
           settings: {
@@ -366,6 +379,12 @@ function VoiceTransformer({ voices }) {
                       <div className="max-w-3xl w-full">
                         <div className="bg-white border border-gray-200 rounded-lg px-4 py-3 shadow">
                           <div className="font-medium text-green-800 mb-2">✅ Transformation Complete</div>
+                          {item.transcribedText && (
+                            <div className="mb-2 p-2 bg-blue-50 border border-blue-200 rounded text-xs">
+                              <div className="font-medium text-blue-800 mb-1">📝 Transcribed Text:</div>
+                              <div className="text-gray-700">{item.transcribedText}</div>
+                            </div>
+                          )}
                           <audio controls src={item.audioUrl} className="w-full mb-2" />
                           <div className="text-xs text-gray-600">
                             <p>Original: {item.originalDuration}s → Transformed: {item.transformedDuration}s</p>
@@ -459,7 +478,7 @@ function VoiceTransformer({ voices }) {
                   <h3 className="font-semibold text-blue-900 mb-2">🎵 Source Audio</h3>
                   <audio 
                     controls 
-                    src={URL.createObjectURL(sourceAudio)}
+                    src={sourceAudioUrl}
                     className="w-full"
                   />
                 </div>
