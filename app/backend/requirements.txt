@@ -5,6 +5,8 @@ torchaudio>=2.0.0
 numpy>=2.1.0
 soundfile>=0.12.0
 coqui-tts
+# Coqui imports six when loading its text processor.
+six
 PyPDF2>=3.0.0
 nltk>=3.8.0
 torchcodec>=0.9.0
