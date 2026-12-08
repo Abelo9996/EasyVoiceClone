@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { Toaster, toast } from 'react-hot-toast';
 import VoiceManager from './components/VoiceManager';
@@ -11,13 +11,7 @@ function App() {
   const [voices, setVoices] = useState([]);
   const [selectedVoice, setSelectedVoice] = useState(null);
   const [activeTab, setActiveTab] = useState('synthesis'); // synthesis, pdf, voices
-  const [loading, setLoading] = useState(false);
   const [starCount, setStarCount] = useState(null);
-
-  useEffect(() => {
-    loadVoices();
-    loadGitHubStars();
-  }, []);
 
   const loadGitHubStars = async () => {
     try {
@@ -30,17 +24,22 @@ function App() {
     }
   };
 
-  const loadVoices = async () => {
+  const loadVoices = useCallback(async () => {
     try {
       const response = await axios.get('/api/voices');
       setVoices(response.data.voices);
-      if (response.data.voices.length > 0 && !selectedVoice) {
-        setSelectedVoice(response.data.voices[0]);
+      if (response.data.voices.length > 0) {
+        setSelectedVoice(current => current ?? response.data.voices[0]);
       }
     } catch (error) {
       toast.error('Failed to load voices');
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    loadVoices();
+    loadGitHubStars();
+  }, [loadVoices]);
 
   const handleVoiceCreated = () => {
     loadVoices();
