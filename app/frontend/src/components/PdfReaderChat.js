@@ -292,6 +292,7 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
               🌐 Translate To
             </label>
             <select
+              aria-describedby="pdf-translation-help"
               value={translateTo}
               onChange={(e) => setTranslateTo(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
@@ -314,8 +315,8 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
               <option value="ko">Korean</option>
               <option value="hi">Hindi</option>
             </select>
-            <p className="text-xs text-gray-500 mt-1">
-              Translate PDF text before synthesis
+            <p id="pdf-translation-help" className="text-xs text-gray-500 mt-1">
+              Choosing a translation sends the selected PDF text to Google Translate.
             </p>
           </div>
 

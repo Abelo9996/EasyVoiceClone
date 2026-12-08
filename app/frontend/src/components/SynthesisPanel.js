@@ -232,6 +232,7 @@ function SynthesisPanel({ voices, selectedVoice, onVoiceSelect }) {
               🌐 Translate To
             </label>
             <select
+              aria-describedby="synthesis-translation-help"
               value={translateTo}
               onChange={(e) => setTranslateTo(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent text-sm"
@@ -258,8 +259,8 @@ function SynthesisPanel({ voices, selectedVoice, onVoiceSelect }) {
               <option value="vi">Vietnamese</option>
               <option value="th">Thai</option>
             </select>
-            <p className="text-xs text-gray-500 mt-1">
-              Translate text before synthesis
+            <p id="synthesis-translation-help" className="text-xs text-gray-500 mt-1">
+              Choosing a translation sends the text you submit to Google Translate.
             </p>
           </div>
 
