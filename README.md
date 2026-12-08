@@ -1,23 +1,11 @@
-<div[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
-[![React](https://img.shields.io/badge/react-18.2-blue.svg)](https://reactjs.org/)
-[![Flask](https://img.shields.io/badge/flask-3.0-green.svg)](https://flask.palletsprojects.com/)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-[![Code of Conduct](https://img.shields.io/badge/code%20of-conduct-ff69b4.svg)](CODE_OF_CONDUCT.md)
-[![Stars](https://img.shields.io/github/stars/Abelo9996/EasyVoiceClone?style=social)](https://github.com/Abelo9996/EasyVoiceClone)gn="center">
+<div align="center">
 
 # 🎙️ Easy Voice Clone
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
-[![React](https://img.shields.io/badge/react-18.2-blue.svg)](https://reactjs.org/)
-[![Stars](https://img.shields.io/github/stars/Abelo9996/EasyVoiceClone?style=social)](https://github.com/Abelo9996/EasyVo## 📚 Documentation
-
-- 📖 [Contributing Guidelines](CONTRIBUTING.md) - How to contribute
-- 🛡️ [Security Policy](SECURITY.md) - Security and responsible disclosure
-- 🤝 [Code of Conduct](CODE_OF_CONDUCT.md) - Community guidelines
-- 📋 [Changelog](CHANGELOG.md) - Version history and updates
-- ⚖️ [License](LICENSE) - MIT License detailsne)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](#-installation)
+[![React](https://img.shields.io/badge/react-18.2-blue.svg)](https://react.dev/)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
 **Clone any voice with just one command.** The simplest voice cloning toolkit powered by Coqui XTTS-v2.
 
@@ -110,7 +98,7 @@ cd EasyVoiceClone/app
 
 ### Prerequisites
 
-- Python 3.8 or higher
+- Python 3.11 (tested with the CLI and web backend). For the web setup script, check that `python3 --version` reports 3.11.
 - ffmpeg (for audio processing)
 - espeak-ng (for phoneme processing)
 
@@ -233,7 +221,7 @@ cd app/frontend
 npm start
 ```
 
-See [app/README.md](app/README.md) for detailed documentation.
+See the [web setup instructions](#step-5a-setup-web-application) for the backend and frontend setup.
 
 ### Command Line - Basic Usage
 
@@ -443,30 +431,15 @@ We love contributions! Here's how you can help:
 
 ### Ways to Contribute
 - 🐛 **Report bugs** - Open an issue with reproduction steps
-- 💡 **Suggest features** - Share your ideas in discussions
+- 💡 **Suggest features** - Open a [GitHub issue](https://github.com/Abelo9996/EasyVoiceClone/issues)
 - 📝 **Improve docs** - Fix typos, add examples, clarify instructions
 - 🔧 **Submit PRs** - Fix bugs or add features
 - ⭐ **Star the repo** - Help others discover the project
 - 📢 **Share** - Tell others about Easy Voice Clone
 
 ### Development Setup
-```bash
-# Fork and clone the repo
-git clone https://github.com/YOUR_USERNAME/EasyVoiceClone.git
-cd EasyVoiceClone
 
-# Create a branch
-git checkout -b feature/your-feature-name
-
-# Make your changes and test
-
-# Commit and push
-git add .
-git commit -m "Add: your feature description"
-git push origin feature/your-feature-name
-
-# Open a Pull Request on GitHub
-```
+Follow the [contributor guide](CONTRIBUTING.md) to run the CLI checks, build the web interface and open a pull request.
 
 ### Code Style
 - Python: Follow PEP 8
@@ -476,14 +449,15 @@ git push origin feature/your-feature-name
 
 ---
 
-## � Documentation
+## 📚 Documentation
 
-- 📖 [Contributing Guidelines](CONTRIBUTING.md) - How to contribute
-- 🛡️ [Security Policy](SECURITY.md) - Security and responsible disclosure
-- 🤝 [Code of Conduct](CODE_OF_CONDUCT.md) - Community guidelines
-- ⚖️ [License](LICENSE) - MIT License details
+- [Installation](#-installation)
+- [Usage and examples](#-usage)
+- [Contributor guide](CONTRIBUTING.md)
+- [Project history](https://github.com/Abelo9996/EasyVoiceClone/commits/main/)
+- [License](LICENSE)
 
-## �📄 License
+## 📄 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
@@ -492,7 +466,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - ✅ Modify and distribute freely
 - ⚠️ **Ethical use required** - Do not use for impersonation, fraud, or illegal activities
 - ⚠️ Always obtain consent before cloning someone's voice
-- 📜 Review our [Code of Conduct](CODE_OF_CONDUCT.md) and [Security Policy](SECURITY.md)
 
 ---
 
@@ -513,7 +486,7 @@ If you find this project useful, please consider giving it a star! ⭐
 ## 📞 Support
 
 - 🐛 **Bug Reports:** [GitHub Issues](https://github.com/Abelo9996/EasyVoiceClone/issues)
-- 💬 **Discussions:** [GitHub Discussions](https://github.com/Abelo9996/EasyVoiceClone/discussions)
+- 💡 [Feature requests](https://github.com/Abelo9996/EasyVoiceClone/issues/new)
 
 ---
 
