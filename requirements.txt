@@ -3,5 +3,7 @@ numpy<2.0.0
 librosa
 soundfile
 torchaudio
-coqui-tts
+coqui-tts[codec]
+# Coqui imports six when loading its text processor.
+six
 git+https://github.com/openai/whisper.git
