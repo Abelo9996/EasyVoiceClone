@@ -318,8 +318,11 @@ EasyVoiceClone/
 ## 🎯 Examples
 
 ### Example 1: Quick Test
+
+Use a recording of your own voice or one you have explicit permission to use.
+
 ```bash
-./easy_clone.sh data/example_audio/test.wav "This is a test"
+./easy_clone.sh "path/to/my recording.wav" "This is a test"
 ```
 
 ### Example 2: Custom Output
