@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import axios from 'axios';
 import { Toaster, toast } from 'react-hot-toast';
 import VoiceManager from './components/VoiceManager';
@@ -9,7 +9,9 @@ import VoiceTransformer from './components/VoiceTransformer';
 
 function App() {
   const [voices, setVoices] = useState([]);
-  const [selectedVoice, setSelectedVoice] = useState(null);
+  const [selectedVoiceId, setSelectedVoiceId] = useState(null);
+  const selectedVoice = voices.find(voice => voice.id === selectedVoiceId) ?? voices[0] ?? null;
+  const voiceRequest = useRef(0);
   const [activeTab, setActiveTab] = useState('synthesis'); // synthesis, pdf, voices
   const [starCount, setStarCount] = useState(null);
 
@@ -25,14 +27,18 @@ function App() {
   };
 
   const loadVoices = useCallback(async () => {
+    const request = ++voiceRequest.current;
     try {
       const response = await axios.get('/api/voices');
-      setVoices(response.data.voices);
-      if (response.data.voices.length > 0) {
-        setSelectedVoice(current => current ?? response.data.voices[0]);
+      if (request === voiceRequest.current) {
+        const refreshed = response.data.voices;
+        setVoices(refreshed);
+        setSelectedVoiceId(current =>
+          refreshed.some(voice => voice.id === current) ? current : refreshed[0]?.id ?? null
+        );
       }
     } catch (error) {
-      toast.error('Failed to load voices');
+      if (request === voiceRequest.current) toast.error('Failed to load voices');
     }
   }, []);
 
@@ -47,9 +53,8 @@ function App() {
   };
 
   const handleVoiceDeleted = (voiceId) => {
-    if (selectedVoice && selectedVoice.id === voiceId) {
-      setSelectedVoice(null);
-    }
+    setVoices(current => current.filter(voice => voice.id !== voiceId));
+    setSelectedVoiceId(current => current === voiceId ? null : current);
     loadVoices();
     toast.success('Voice deleted');
   };
@@ -181,7 +186,7 @@ function App() {
           <SynthesisPanel
             voices={voices}
             selectedVoice={selectedVoice}
-            onVoiceSelect={setSelectedVoice}
+            onVoiceSelect={voice => setSelectedVoiceId(voice.id)}
           />
         )}
         

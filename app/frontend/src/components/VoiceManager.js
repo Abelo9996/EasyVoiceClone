@@ -181,6 +181,7 @@ function VoiceManager({ voices, onVoiceCreated, onVoiceDeleted }) {
                     </p>
                   </div>
                   <button
+                    aria-label={`Delete ${voice.name}`}
                     onClick={() => deleteVoice(voice.id)}
                     className="text-red-600 hover:text-red-800 p-1"
                   >
