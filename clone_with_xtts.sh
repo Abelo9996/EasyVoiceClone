@@ -9,9 +9,6 @@ echo "Voice Cloning with XTTS-v2"
 echo "=========================================="
 echo ""
 
-# Activate virtual environment
-source venv/bin/activate
-
 # Parse arguments
 REFERENCE=${1:-"data/example_audio/test.wav"}
 TEXT=${2:-"Hello! This is a test of real voice cloning with XTTS."}
@@ -26,6 +23,15 @@ if [ ! -f "$REFERENCE" ]; then
     exit 1
 fi
 
+if [ -z "${VIRTUAL_ENV:-}" ]; then
+    script_dir=$(cd "$(dirname "$0")" && pwd)
+    if [ ! -f "$script_dir/venv/bin/activate" ]; then
+        echo "Activate a Python environment with the requirements installed, or create venv as described in the README." >&2
+        exit 1
+    fi
+    source "$script_dir/venv/bin/activate"
+fi
+
 echo "🎙️  Voice Cloning Configuration:"
 echo "  Reference Audio: $REFERENCE"
 echo "  Text to Synthesize: $TEXT"
@@ -36,14 +42,16 @@ echo "  (Downloads ~1.9GB on first run - this is normal)"
 echo ""
 
 # Run voice cloning with XTTS-v2
-python3 <<EOF
+python3 - "$REFERENCE" "$TEXT" "$OUTPUT" <<'EOF'
 from TTS.api import TTS
 import os
 import sys
 
+reference, text, output = sys.argv[1:]
+
 try:
     # Create output directory
-    os.makedirs(os.path.dirname('$OUTPUT') if os.path.dirname('$OUTPUT') else '.', exist_ok=True)
+    os.makedirs(os.path.dirname(output) or '.', exist_ok=True)
     
     # Load XTTS-v2 - best model for voice cloning
     # Note: Requires accepting CPML license on first run
@@ -56,10 +64,10 @@ try:
     
     # Clone the voice and synthesize text
     tts.tts_to_file(
-        text='$TEXT',
-        speaker_wav='$REFERENCE',
+        text=text,
+        speaker_wav=reference,
         language='en',
-        file_path='$OUTPUT'
+        file_path=output
     )
     
     print('✅ Voice cloning complete!')
@@ -69,7 +77,7 @@ except Exception as e:
     sys.exit(1)
 EOF
 
-if [ $? -eq 0 ] && [ -f "$OUTPUT" ]; then
+if [ -f "$OUTPUT" ]; then
     echo ""
     echo "=========================================="
     echo "✅ Success!"
