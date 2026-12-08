@@ -75,10 +75,12 @@ Quick and simple - perfect for scripts and automation.
 
 ## 🎬 Quick Start
 
-### Command Line (30 seconds)
+### Command Line
 ```bash
 git clone https://github.com/Abelo9996/EasyVoiceClone.git
 cd EasyVoiceClone
+python3 -m venv venv
+venv/bin/python -m pip install -r requirements.txt
 ./easy_clone.sh your_audio.wav "Hello! This is your cloned voice speaking."
 ```
 

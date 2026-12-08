@@ -8,29 +8,16 @@ echo "🎙️  Easy Voice Cloning"
 echo "=========================================="
 echo ""
 
-# Activate venv
-source venv/bin/activate
-
-# Default to test.wav if it exists
-if [ -f "data/example_audio/test.wav" ]; then
-    AUDIO="data/example_audio/test.wav"
-else
-    echo "❌ Please provide reference audio file"
-    echo "Usage: $0 [audio_file] [\"text to speak\"]"
+AUDIO=${1:-data/example_audio/test.wav}
+TEXT=${2:-"Hello! This is a voice cloning test."}
+if [ ! -f "$AUDIO" ]; then
+    echo "Reference audio not found: $AUDIO" >&2
+    echo "Usage: $0 <audio_file> [text]" >&2
     exit 1
 fi
-
-# Use provided audio if given
-if [ -n "$1" ]; then
-    AUDIO="$1"
-fi
-
-# Default text
-TEXT="Hello! This is a voice cloning test."
-
-# Use provided text if given
-if [ -n "$2" ]; then
-    TEXT="$2"
+if [ ! -x venv/bin/python ]; then
+    echo "Set up the CLI first: python3 -m venv venv && venv/bin/python -m pip install -r requirements.txt" >&2
+    exit 1
 fi
 
 # Output file
@@ -45,9 +32,12 @@ echo "⏳ Cloning voice (first run downloads ~1.9GB model)..."
 echo ""
 
 # Do the voice cloning
-python3 <<EOF
+venv/bin/python - "$AUDIO" "$TEXT" "$OUTPUT" <<'PYTHON'
 from TTS.api import TTS
 import os
+import sys
+
+audio, text, output = sys.argv[1:]
 
 os.makedirs('output', exist_ok=True)
 
@@ -56,20 +46,22 @@ tts = TTS('tts_models/multilingual/multi-dataset/xtts_v2', progress_bar=True, gp
 
 # Clone voice
 tts.tts_to_file(
-    text='$TEXT',
-    speaker_wav='$AUDIO',
+    text=text,
+    speaker_wav=audio,
     language='en',
-    file_path='$OUTPUT'
+    file_path=output
 )
-EOF
+PYTHON
 
 if [ -f "$OUTPUT" ]; then
     echo ""
-    echo "✅ Done! Playing now..."
+    echo "✅ Done!"
     SIZE=$(ls -lh "$OUTPUT" | awk '{print $5}')
     echo "📄 $OUTPUT ($SIZE)"
     echo ""
-    afplay "$OUTPUT"
+    if command -v afplay >/dev/null && [ -t 1 ]; then
+        afplay "$OUTPUT"
+    fi
 else
     echo "❌ Failed to generate audio"
     exit 1
