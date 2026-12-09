@@ -190,7 +190,7 @@ function VoiceTransformer({ voices }) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
       {/* Control Panel */}
-      <div className="lg:col-span-1">
+      <div className="min-w-0 lg:col-span-1">
         <div className="bg-white rounded-lg shadow-md p-6 sticky top-6 space-y-4">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">
             🎛️ Transform Controls
@@ -198,10 +198,11 @@ function VoiceTransformer({ voices }) {
 
           {/* Target Voice Selection */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="transform-target-voice" className="block text-sm font-medium text-gray-700 mb-2">
               Target Voice
             </label>
             <select
+              id="transform-target-voice"
               value={targetVoiceId}
               onChange={(e) => setTargetVoiceId(e.target.value)}
               disabled={transforming}
