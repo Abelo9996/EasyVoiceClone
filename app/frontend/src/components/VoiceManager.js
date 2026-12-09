@@ -171,8 +171,8 @@ function VoiceManager({ voices, onVoiceCreated, onVoiceDeleted }) {
                 className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow"
               >
                 <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <h3 className="font-medium text-gray-900">{voice.name}</h3>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="break-words font-medium text-gray-900">{voice.name}</h3>
                     <p className="text-sm text-gray-500 mt-1">
                       Language: {voice.language.toUpperCase()}
                     </p>
@@ -183,7 +183,7 @@ function VoiceManager({ voices, onVoiceCreated, onVoiceDeleted }) {
                   <button
                     aria-label={`Delete ${voice.name}`}
                     onClick={() => deleteVoice(voice.id)}
-                    className="text-red-600 hover:text-red-800 p-1"
+                    className="shrink-0 text-red-600 hover:text-red-800 p-1"
                   >
                     <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
