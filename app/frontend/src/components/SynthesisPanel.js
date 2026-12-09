@@ -167,7 +167,7 @@ function SynthesisPanel({ voices, selectedVoice, onVoiceSelect }) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 h-[calc(100vh-220px)]">
       {/* Voice Selection Sidebar */}
-      <div className="lg:col-span-1">
+      <div className="min-w-0 lg:col-span-1">
         <div className="bg-white rounded-lg shadow-md p-6 sticky top-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">
             Select Voice
@@ -190,7 +190,7 @@ function SynthesisPanel({ voices, selectedVoice, onVoiceSelect }) {
                       : 'bg-gray-50 border-2 border-transparent hover:bg-gray-100'
                   }`}
                 >
-                  <div className="font-medium">{voice.name}</div>
+                  <div className="break-words font-medium">{voice.name}</div>
                   <div className="text-sm text-gray-500">
                     {voice.language.toUpperCase()}
                   </div>
@@ -316,7 +316,7 @@ function SynthesisPanel({ voices, selectedVoice, onVoiceSelect }) {
           <h2 className="text-xl font-semibold">
             {showHistory ? '📜 Full History' : '🎤 Voice Synthesis Chat'}
           </h2>
-          <p className="text-sm text-purple-100 mt-1">
+          <p className="mt-1 break-words text-sm text-purple-100">
             {showHistory 
               ? `${history.length} total interactions` 
               : (selectedVoice ? `Using ${selectedVoice.name}` : 'Select a voice to start')}

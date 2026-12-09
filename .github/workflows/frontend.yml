@@ -27,3 +27,8 @@ jobs:
       - run: npm ci
       - run: npm test -- --watchAll=false --runInBand
       - run: npm run build
+      - name: Check the voice pickers with a phone-sized keyboard fixture
+        run: |
+          python3 -m venv "$RUNNER_TEMP/picker-check"
+          "$RUNNER_TEMP/picker-check/bin/pip" install playwright==1.56.0
+          "$RUNNER_TEMP/picker-check/bin/python" check-voice-pickers.py
