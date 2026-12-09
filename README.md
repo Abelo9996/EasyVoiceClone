@@ -7,9 +7,7 @@
 [![React](https://img.shields.io/badge/react-18.2-blue.svg)](https://react.dev/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-**Clone any voice with just one command.** The simplest voice cloning toolkit powered by Coqui XTTS-v2.
-
-🚀 **Zero training required** • 🎯 **Production quality** • ⚡ **Lightning fast setup** • 🎨 **Beautiful Web UI** • 📚 **PDF to Audiobook**
+**Hear your writing in your own voice.** Use a short recording to read a passage aloud or turn a PDF into an audiobook. Try it in the web app or from the command line.
 
 [Features](#-features) • [Installation](#-installation) • [Usage](#-usage) • [Documentation](#-documentation) • [Contributing](#-contributing)
 
