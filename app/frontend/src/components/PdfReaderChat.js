@@ -243,7 +243,7 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 h-[calc(100vh-220px)]">
       {/* Settings Sidebar */}
-      <div className="lg:col-span-1">
+      <div className="min-w-0 lg:col-span-1">
         <div className="bg-white rounded-lg shadow-md p-6 sticky top-6 space-y-4">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">
             PDF Settings
@@ -251,10 +251,10 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
 
           {/* Voice Selection */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="pdf-voice" className="block text-sm font-medium text-gray-700 mb-2">
               Voice
             </label>
-            <select
+            <select id="pdf-voice"
               value={selectedVoice}
               onChange={(e) => setSelectedVoice(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
@@ -270,10 +270,10 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
 
           {/* Language */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="pdf-language" className="block text-sm font-medium text-gray-700 mb-2">
               Output Language
             </label>
-            <select
+            <select id="pdf-language"
               value={language}
               onChange={(e) => setLanguage(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
@@ -288,10 +288,10 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
 
           {/* Translation */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="pdf-translate-to" className="block text-sm font-medium text-gray-700 mb-2">
               🌐 Translate To
             </label>
-            <select
+            <select id="pdf-translate-to"
               aria-describedby="pdf-translation-help"
               value={translateTo}
               onChange={(e) => setTranslateTo(e.target.value)}
@@ -322,10 +322,10 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
 
           {translateTo !== 'original' && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="pdf-source-language" className="block text-sm font-medium text-gray-700 mb-2">
                 Source Language
               </label>
-              <select
+              <select id="pdf-source-language"
                 value={sourceLang}
                 onChange={(e) => setSourceLang(e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
@@ -348,10 +348,10 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
 
           {/* Chunking Method */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="pdf-chunking" className="block text-sm font-medium text-gray-700 mb-2">
               Chunking
             </label>
-            <select
+            <select id="pdf-chunking"
               value={chunkMethod}
               onChange={(e) => setChunkMethod(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
@@ -363,10 +363,10 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
 
           {/* Max Characters */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="pdf-max-characters" className="block text-sm font-medium text-gray-700 mb-2">
               Max Characters: {maxChars}
             </label>
-            <input
+            <input id="pdf-max-characters"
               type="range"
               value={maxChars}
               onChange={(e) => setMaxChars(parseInt(e.target.value))}
