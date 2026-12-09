@@ -41,6 +41,9 @@ try:
         reader_voice = page.get_by_role("combobox", name="Voice", exact=True)
         page.get_by_text("Voice", exact=True).click()
         expect(reader_voice).to_be_focused()
+        # Clicking a select label opens its native menu in Chrome.
+        page.keyboard.press("Escape")
+        expect(reader_voice.locator("option")).to_have_count(3)
         page.keyboard.press("End")
         expect(reader_voice).to_have_value("1")
         assert reader_voice.evaluate("(e) => e.getBoundingClientRect().right <= innerWidth")
