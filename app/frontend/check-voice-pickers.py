@@ -35,6 +35,22 @@ try:
         page.keyboard.press("End")
         expect(picker).to_have_value("1")
         assert picker.evaluate("(e) => e.getBoundingClientRect().right <= innerWidth")
+        pdf = page.get_by_role("button", name="PDF Reader")
+        pdf.focus()
+        page.keyboard.press("Enter")
+        reader_voice = page.get_by_role("combobox", name="Voice", exact=True)
+        page.get_by_text("Voice", exact=True).click()
+        expect(reader_voice).to_be_focused()
+        # Clicking a select label opens its native menu in Chrome.
+        page.keyboard.press("Escape")
+        expect(reader_voice.locator("option")).to_have_count(3)
+        page.keyboard.press("End")
+        expect(reader_voice).to_have_value("1")
+        assert reader_voice.evaluate("(e) => e.getBoundingClientRect().right <= innerWidth")
+        translation = page.get_by_role("combobox", name="Translate To")
+        translation.select_option("es")
+        for control in page.locator("select, input[type=range]").all():
+            assert control.evaluate("(e) => e.labels.length === 1 && e.labels[0].textContent.trim()")
         browser.close()
 finally:
     server.shutdown()
