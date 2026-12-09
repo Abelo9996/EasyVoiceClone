@@ -26,6 +26,10 @@ cd app && ./setup.sh && ./start.sh
 
 Then open **http://localhost:3000** in your browser!
 
+![The voice manager lists Studio sample, Narration sample and Practice sample, each with its language and a delete control.](app/voice-manager-preview.png)
+
+The preview uses three synthetic profile names. Open **Manage Voices** to add your own recording or review the profiles available for synthesis.
+
 ### 2️⃣ Command Line
 Quick and simple - perfect for scripts and automation.
 
