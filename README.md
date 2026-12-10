@@ -9,7 +9,7 @@
 
 **Hear your writing in your own voice.** Use a short recording to read a passage aloud or turn a PDF into an audiobook. Try it in the web app or from the command line.
 
-[Features](#-features) • [Installation](#-installation) • [Usage](#-usage) • [Documentation](#-documentation) • [Contributing](#-contributing)
+[Preview the voice manager](app/voice-manager-preview.png) • [Features](#-features) • [Installation](#-installation) • [Usage](#-usage) • [Documentation](#-documentation) • [Contributing](#-contributing)
 
 </div>
 
@@ -18,17 +18,17 @@
 ## 🎨 Two Ways to Use
 
 ### 1️⃣ Web Application (NEW!)
-Modern React + Flask web interface with voice management, batch processing, and beautiful UI.
+![The voice manager lists Studio sample, Narration sample and Practice sample, each with its language and a delete control.](app/voice-manager-preview.png)
+
+The preview shows three synthetic profiles. In **Manage Voices**, add a recording you have permission to use and give the profile a name. That name appears in the voice picker when you read a passage or a PDF.
+
+To open the app locally:
 
 ```bash
 cd app && ./setup.sh && ./start.sh
 ```
 
 Then open **http://localhost:3000** in your browser!
-
-![The voice manager lists Studio sample, Narration sample and Practice sample, each with its language and a delete control.](app/voice-manager-preview.png)
-
-The preview uses three synthetic profile names. Open **Manage Voices** to add your own recording or review the profiles available for synthesis.
 
 ### 2️⃣ Command Line
 Quick and simple - perfect for scripts and automation.
