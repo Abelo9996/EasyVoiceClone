@@ -237,7 +237,7 @@ Yes! Supports **16+ languages** including English, Spanish, French, German, Ital
 No, but it helps! Works fine on CPU, just takes a bit longer (5-10 seconds per sentence vs 1-2 seconds on GPU).
 
 ### Can I use this commercially?
-Yes! MIT license allows commercial use. Just ensure ethical use and proper consent.
+The application source uses the [MIT License](LICENSE). The separately downloaded XTTS-v2 weights and their outputs are covered by the [Coqui Public Model License](https://huggingface.co/coqui/XTTS-v2/blob/main/LICENSE.txt), which limits use to non-commercial purposes under its published terms. Check your model licensing before using it commercially and obtain consent for each reference voice.
 
 ### How accurate is the voice clone?
 Very accurate with good reference audio. Best results with:
