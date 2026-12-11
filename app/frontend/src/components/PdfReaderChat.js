@@ -647,10 +647,14 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
             </div>
           </div>
           
+          <div className="sr-only" role="status">
+            {processing ? progressText : ''}
+          </div>
           {/* Progress Bar */}
           {processing && progress > 0 && (
             <div className="mt-4">
-              <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+              <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden"
+                   role="progressbar" aria-label="PDF processing progress" aria-valuenow={progress}>
                 <div 
                   className="bg-gradient-to-r from-blue-600 to-purple-600 h-3 transition-all duration-500 ease-out"
                   style={{ width: `${progress}%` }}
