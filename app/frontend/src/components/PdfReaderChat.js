@@ -192,7 +192,9 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
       });
 
       setProgress(100);
-      setProgressText('Synthesis complete!');
+      setProgressText(
+        `Synthesis complete. ${response.data.successful} generated, ${response.data.failed} failed.`
+      );
       
       // Add assistant response with audio results
       const assistantMessage = {
@@ -219,11 +221,11 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
         timestamp: new Date().toLocaleTimeString()
       };
       setHistory(prev => [...prev, errorMessage]);
-      toast.error(error.response?.data?.error || 'Failed to synthesize PDF');
+      setProgressText(errorMessage.error);
+      toast.error(errorMessage.error);
     } finally {
       setProcessing(false);
       setProgress(0);
-      setProgressText('');
     }
   };
 
