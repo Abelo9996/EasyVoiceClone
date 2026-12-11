@@ -17,6 +17,7 @@ test('the named PDF file chooser can be activated using Enter', async () => {
     const chooser = container.querySelector('[role="button"][aria-label="Choose a PDF file"]');
     expect(chooser).not.toBeNull();
     expect(chooser.className).toContain('focus-visible:outline');
+    expect(container.querySelector('#' + chooser.getAttribute('aria-describedby')).textContent).toBe('PDF files only');
     chooser.focus();
     expect(document.activeElement).toBe(chooser);
     const input = chooser.querySelector('input[type="file"]');

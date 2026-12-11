@@ -615,7 +615,7 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
         {/* Upload Area */}
         <div className="border-t border-gray-200 bg-white p-4">
           <div
-            {...getRootProps({ role: 'button', 'aria-label': 'Choose a PDF file', 'aria-disabled': processing })}
+            {...getRootProps({ role: 'button', 'aria-label': 'Choose a PDF file', 'aria-describedby': 'pdf-upload-detail', 'aria-disabled': processing })}
             className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 ${
               isDragActive
                 ? 'border-blue-500 bg-blue-50'
@@ -627,13 +627,13 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
               <svg className="h-8 w-8 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
                 <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-              <div>
+              <div className="min-w-0">
                 {currentPdf ? (
-                  <p className="text-green-600 font-medium">📄 {currentPdf.name}</p>
+                  <p id="pdf-upload-detail" className="break-all text-green-600 font-medium">📄 {currentPdf.name}</p>
                 ) : (
                   <>
                     <p className="text-gray-600">Drop PDF here or click to browse</p>
-                    <p className="text-sm text-gray-400 mt-1">PDF files only</p>
+                    <p id="pdf-upload-detail" className="text-sm text-gray-400 mt-1">PDF files only</p>
                   </>
                 )}
               </div>
