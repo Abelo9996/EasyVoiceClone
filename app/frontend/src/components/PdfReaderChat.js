@@ -47,7 +47,8 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
   const [maxChars, setMaxChars] = useState(500);
 
   const scrollToBottom = () => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    chatEndRef.current?.scrollIntoView({ behavior: reduceMotion ? 'instant' : 'smooth' });
   };
 
   useEffect(() => {

@@ -100,3 +100,30 @@ test('the PDF reader keeps partial synthesis results in the status region', asyn
     else delete HTMLElement.prototype.scrollIntoView;
   }
 });
+
+
+test('PDF reader history updates respect reduced motion', async () => {
+  const scrollIntoView = HTMLElement.prototype.scrollIntoView;
+  const matchMedia = window.matchMedia;
+  HTMLElement.prototype.scrollIntoView = jest.fn();
+  window.matchMedia = jest.fn().mockReturnValue({ matches: true });
+  global.IS_REACT_ACT_ENVIRONMENT = true;
+  const container = document.createElement('div');
+  const root = createRoot(container);
+  axios.get.mockResolvedValue({ data: { languages: [] } });
+  localStorage.setItem('pdfReaderHistory', JSON.stringify([{
+    id: 1, type: 'assistant', action: 'extracted',
+    data: { total_chunks: 1, total_chars: 5, chunks: ['Hello'] }
+  }]));
+  try {
+    await act(async () => root.render(<PdfReaderChat voices={[]} />));
+    expect(window.matchMedia).toHaveBeenCalledWith('(prefers-reduced-motion: reduce)');
+    expect(HTMLElement.prototype.scrollIntoView).toHaveBeenCalledWith({ behavior: 'instant' });
+  } finally {
+    act(() => root.unmount());
+    localStorage.removeItem('pdfReaderHistory');
+    window.matchMedia = matchMedia;
+    HTMLElement.prototype.scrollIntoView = scrollIntoView;
+    delete global.IS_REACT_ACT_ENVIRONMENT;
+  }
+});
