@@ -50,6 +50,11 @@ try:
         upload = page.get_by_role("button", name="Choose a PDF file")
         upload.focus()
         expect(upload).to_be_focused()
+        expect(upload).to_have_accessible_description("PDF files only")
+        page.keyboard.press("Shift+Tab")
+        assert not upload.evaluate("(e) => e === document.activeElement")
+        page.keyboard.press("Tab")
+        expect(upload).to_be_focused()
         with page.expect_file_chooser():
             page.keyboard.press("Enter")
         translation = page.get_by_role("combobox", name="Translate To")
