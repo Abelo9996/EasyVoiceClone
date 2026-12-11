@@ -47,6 +47,11 @@ test('the keyboard PDF chooser accepts a PDF without a reported MIME type', asyn
     await act(async () => complete({ data: { total_chunks: 0, total_chars: 0, chunks: [] } }));
     expect(container.querySelector('[role="progressbar"]')).toBeNull();
     expect(container.querySelector('[role="status"]').textContent).toBe('Extraction complete. 0 text chunks available.');
+    const empty = [...container.querySelectorAll('button')].find(
+      button => button.textContent === 'No text available for audio'
+    );
+    expect(empty.disabled).toBe(true);
+    expect(axios.post).not.toHaveBeenCalledWith('/api/pdf/synthesize', expect.anything());
   } finally {
     act(() => root.unmount());
     localStorage.removeItem('pdfReaderHistory');
