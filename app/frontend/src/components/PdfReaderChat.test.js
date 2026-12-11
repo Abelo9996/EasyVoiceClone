@@ -56,3 +56,42 @@ test('the keyboard PDF chooser accepts a PDF without a reported MIME type', asyn
     else delete HTMLElement.prototype.scrollIntoView;
   }
 });
+
+
+test('the PDF reader keeps partial synthesis results in the status region', async () => {
+  const scrollIntoView = HTMLElement.prototype.scrollIntoView;
+  HTMLElement.prototype.scrollIntoView = jest.fn();
+  const container = document.createElement('div');
+  const root = createRoot(container);
+  document.body.appendChild(container);
+  global.IS_REACT_ACT_ENVIRONMENT = true;
+  axios.get.mockResolvedValue({ data: { languages: [] } });
+  axios.post.mockResolvedValue({ data: { results: [], successful: 1, failed: 1 } });
+  localStorage.setItem('pdfReaderHistory', JSON.stringify([{
+    id: 1, type: 'assistant', action: 'extracted',
+    data: { total_chunks: 2, total_chars: 6, chunks: ['one', 'two'] }
+  }]));
+  try {
+    await act(async () => root.render(<PdfReaderChat voices={[{ id: 'test', name: 'Test' }]} />));
+    const select = container.querySelector('select');
+    await act(async () => {
+      select.value = 'test';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    const synthesize = [...container.querySelectorAll('button')].find(
+      button => button.textContent.includes('Convert to Audio')
+    );
+    expect(synthesize.disabled).toBe(false);
+    await act(async () => synthesize.click());
+    expect(container.querySelector('[role="progressbar"]')).toBeNull();
+    expect(container.querySelector('[role="status"]').textContent)
+      .toBe('Synthesis complete. 1 generated, 1 failed.');
+  } finally {
+    act(() => root.unmount());
+    localStorage.removeItem('pdfReaderHistory');
+    container.remove();
+    delete global.IS_REACT_ACT_ENVIRONMENT;
+    if (scrollIntoView) HTMLElement.prototype.scrollIntoView = scrollIntoView;
+    else delete HTMLElement.prototype.scrollIntoView;
+  }
+});
