@@ -19,7 +19,8 @@ test('the keyboard PDF chooser accepts a PDF without a reported MIME type', asyn
   try {
     localStorage.setItem('pdfReaderHistory', '{incomplete');
     axios.get.mockResolvedValue({ data: { languages: [] } });
-    axios.post.mockResolvedValue({ data: { total_chunks: 0, total_chars: 0, chunks: [] } });
+    let complete;
+    axios.post.mockImplementation(() => new Promise(resolve => { complete = resolve; }));
     await act(async () => root.render(<PdfReaderChat voices={[]} />));
     const chooser = container.querySelector('[role="button"][aria-label="Choose a PDF file"]');
     expect(chooser).not.toBeNull();
@@ -41,6 +42,10 @@ test('the keyboard PDF chooser accepts a PDF without a reported MIME type', asyn
     await act(async () => input.dispatchEvent(new Event('change', { bubbles: true })));
     expect(axios.post).toHaveBeenCalledWith('/api/pdf/extract', expect.any(FormData), expect.any(Object));
     expect(container.querySelector('#pdf-upload-detail').textContent).toContain(pdf.name);
+    expect(container.querySelector('[role="status"]').textContent).toBe('Extracting text from PDF...');
+    expect(container.querySelector('[role="progressbar"]').getAttribute('aria-valuenow')).toBe('30');
+    await act(async () => complete({ data: { total_chunks: 0, total_chars: 0, chunks: [] } }));
+    expect(container.querySelector('[role="progressbar"]')).toBeNull();
   } finally {
     act(() => root.unmount());
     localStorage.removeItem('pdfReaderHistory');
