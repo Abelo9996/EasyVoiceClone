@@ -1,24 +1,12 @@
-<div align="center">
+# EasyVoiceClone
 
-# 🎙️ Easy Voice Clone
+Local narration app for text and PDFs. Use your own voice recording to read a passage or create an audiobook from the web app or Python CLI.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](#-installation)
-[![React](https://img.shields.io/badge/react-18.2-blue.svg)](https://react.dev/)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-
-**Hear your writing in your own voice.** Use a short recording to read a passage aloud or turn a PDF into an audiobook. Try it in the web app or from the command line.
-
-[Preview the voice manager](app/voice-manager-preview.png) • [Features](#-features) • [Installation](#-installation) • [Usage](#-usage) • [Documentation](#-documentation) • [Contributing](#-contributing)
-
-</div>
-
----
+![The voice manager lists Studio sample, Narration sample and Practice sample, each with its language and a delete control.](app/voice-manager-preview.png)
 
 ## 🎨 Two Ways to Use
 
 ### 1️⃣ Web Application (NEW!)
-![The voice manager lists Studio sample, Narration sample and Practice sample, each with its language and a delete control.](app/voice-manager-preview.png)
 
 The preview shows three synthetic profiles. In **Manage Voices**, add a recording you have permission to use and give the profile a name. That name appears in the voice picker when you read a passage or a PDF.
 

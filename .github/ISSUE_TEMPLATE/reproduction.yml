@@ -1,0 +1,17 @@
+name: "Report a narration or import problem"
+description: "Describe the input format, model and failed step. Keep voice recordings and private documents off the issue."
+body:
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Input and steps
+      description: "Describe the input format, model and failed step. Keep voice recordings and private documents off the issue."
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and observed result
+      description: Include the project version or commit you used.
+    validations:
+      required: true
