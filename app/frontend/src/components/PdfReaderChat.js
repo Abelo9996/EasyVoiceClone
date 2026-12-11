@@ -158,7 +158,8 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
     }
   };
 
-  const handleSynthesizeChunks = async (chunks, messageId) => {
+  const handleSynthesizeChunks = async (chunks) => {
+    if (!chunks.length) return;
     if (!selectedVoice) {
       toast.error('Please select a voice');
       return;
@@ -507,15 +508,17 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
                           </div>
 
                           <button
-                            onClick={() => handleSynthesizeChunks(message.data.chunks, message.id)}
-                            disabled={!selectedVoice || processing}
+                            onClick={() => handleSynthesizeChunks(message.data.chunks)}
+                            disabled={!message.data.chunks.length || !selectedVoice || processing}
                             className={`w-full py-2 px-4 rounded-lg font-medium transition-colors text-sm ${
-                              !selectedVoice || processing
+                              !message.data.chunks.length || !selectedVoice || processing
                                 ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
                                 : 'bg-green-600 text-white hover:bg-green-700'
                             }`}
                           >
-                            {processing ? '⏳ Processing...' : `🎵 Convert to Audio`}
+                            {message.data.chunks.length === 0
+                              ? 'No text available for audio'
+                              : processing ? '⏳ Processing...' : '🎵 Convert to Audio'}
                           </button>
                         </div>
                         <div className="text-xs text-gray-500 mt-1">
