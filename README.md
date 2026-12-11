@@ -29,27 +29,13 @@ Quick and simple - perfect for scripts and automation.
 
 ## ✨ Features
 
-### Web Application
-- 🎨 **Voice Designer** - Create entirely new, custom AI voices from text prompts (tone, accent, age, style)
-- 🌐 **Multi-Language Translation** - Translate text into 100+ languages before synthesis
-- 📊 **Real-Time Progress Tracking** - Visual progress bars for all operations
-- 📜 **Persistent History** - Conversation history survives page refreshes and tab switches
-- 💬 **Chat-Style Interface** - Intuitive chat UI for synthesis and PDF processing
-- 📤 **Voice Management** - Upload, organize, and manage multiple voice profiles
-- ⚡ **Batch Processing** - Generate multiple audio files at once (merged single/batch mode)
-- 📚 **PDF Reader** - Convert entire books/documents to audiobooks with smart chunking
-- 🎵 **Instant Playback** - Listen to generated audio immediately
-- 💾 **Easy Downloads** - Download individual or batch files
-- 📱 **Responsive Design** - Works on desktop, tablet, and mobile
+[✨ Features in the reference](docs/REFERENCE.md#-features).
 
-### Command Line
-- 🎤 **Instant Voice Cloning** - No training, just provide 10-30 seconds of audio
-- 🌍 **Multilingual Support** - Works with multiple languages
-- 🔊 **High Quality** - Natural-sounding voice synthesis
-- 💻 **Simple API** - One command to clone any voice
-- 🆓 **100% Free & Open Source** - MIT licensed
+<a id="web-application"></a>
+[Web Application](docs/REFERENCE.md#web-application)
 
----
+<a id="command-line"></a>
+[Command Line](docs/REFERENCE.md#command-line)
 
 ## 🎬 Quick Start
 
@@ -73,16 +59,7 @@ cd EasyVoiceClone/app
 
 ## 🎯 Use Cases
 
-- 📖 **Create Audiobooks** - Convert PDFs to audiobooks in your own voice
-- 🎓 **Educational Content** - Generate study materials with custom narration
-- 🎮 **Game Development** - Create character voices for indie games
-- 🎬 **Content Creation** - Generate voiceovers for videos and podcasts
-- 🌍 **Accessibility** - Help visually impaired users with custom narration
-- 🗣️ **Language Learning** - Practice with texts in your target language
-- 🎭 **Voice Acting** - Prototype and test character voices quickly
-- 📺 **Prototyping** - Quick voiceover demos for presentations
-
----
+[🎯 Use Cases in the reference](docs/REFERENCE.md#-use-cases).
 
 ## 📦 Installation
 
@@ -161,227 +138,92 @@ chmod +x easy_clone.sh clone_with_xtts.sh
 
 ## 🚀 Usage
 
-### Web Application
+[🚀 Usage in the reference](docs/REFERENCE.md#-usage).
 
-```bash
-cd app
-./start.sh  # Starts both backend and frontend
-```
+<a id="web-application-1"></a>
+[Web Application](docs/REFERENCE.md#web-application-1)
 
-Then open **http://localhost:3000** in your browser!
+<a id="-voice-management"></a>
+[🎤 Voice Management](docs/REFERENCE.md#-voice-management)
 
-**Features:**
+<a id="-single-synthesis"></a>
+[🎵 Single Synthesis](docs/REFERENCE.md#-single-synthesis)
 
-#### 🎤 Voice Management
-- Drag & drop voice sample upload
-- Support for WAV, MP3, FLAC, OGG formats
-- Organize multiple voice profiles
-- Preview and delete voices
+<a id="-batch-processing"></a>
+[📦 Batch Processing](docs/REFERENCE.md#-batch-processing)
 
-#### 🎵 Single Synthesis
-- Generate audio from any text
-- Real-time voice selection
-- 16+ language support
-- Instant browser playback
-- One-click download
+<a id="-pdf-to-audiobook-new"></a>
+[📚 PDF to Audiobook (NEW!)](docs/REFERENCE.md#-pdf-to-audiobook-new)
 
-#### 📦 Batch Processing
-- Process multiple texts at once
-- Progress tracking per text
-- Bulk download all files
-- Success/failure indicators
+<a id="command-line---basic-usage"></a>
+[Command Line - Basic Usage](docs/REFERENCE.md#command-line---basic-usage)
 
-#### 📚 PDF to Audiobook (NEW!)
-- Upload any PDF document
-- Smart text chunking (sentence or paragraph-based)
-- Configurable chunk sizes (200-1000 chars)
-- Selective chunk processing
-- Convert entire books to audio
-- Perfect for creating personal audiobooks
+<a id="command-line---advanced-usage"></a>
+[Command Line - Advanced Usage](docs/REFERENCE.md#command-line---advanced-usage)
 
-**Manual Start (without tmux):**
-```bash
-# Terminal 1 - Backend
-cd app/backend
-source venv/bin/activate
-python server.py
-
-# Terminal 2 - Frontend
-cd app/frontend
-npm start
-```
-
-See the [web setup instructions](#step-5a-setup-web-application) for the backend and frontend setup.
-
-### Command Line - Basic Usage
-
-```bash
-# Activate virtual environment
-source venv/bin/activate
-
-# Clone a voice
-./easy_clone.sh path/to/audio.wav "Text to speak in the cloned voice"
-```
-
-### Command Line - Advanced Usage
-
-```bash
-# Use clone_with_xtts.sh for more control
-./clone_with_xtts.sh input.wav "Custom text" output/custom_name.wav
-
-# Python API
-python3 -c "
-from TTS.api import TTS
-tts = TTS('tts_models/multilingual/multi-dataset/xtts_v2', gpu=False)
-tts.tts_to_file(
-    text='Your text here',
-    speaker_wav='path/to/audio.wav',
-    language='en',
-    file_path='output.wav'
-)
-"
-```
-
-### Multiple Languages
-
-```bash
-# Supported: en, es, fr, de, it, pt, pl, tr, ru, nl, cs, ar, zh-cn, ja, ko, hu
-./clone_with_xtts.sh audio.wav "Bonjour le monde" output.wav
-```
-
----
+<a id="multiple-languages"></a>
+[Multiple Languages](docs/REFERENCE.md#multiple-languages)
 
 ## 📖 How It Works
 
-1. **Provide Reference Audio** - 10-30 seconds of clean audio from the target voice
-2. **XTTS-v2 Analysis** - The model analyzes voice characteristics (pitch, tone, accent)
-3. **Text Synthesis** - Generates speech in the cloned voice with your custom text
-4. **Output** - High-quality audio file ready to use
-
-**Under the hood:** Easy Voice Clone uses Coqui XTTS-v2, a state-of-the-art neural TTS model with zero-shot voice cloning capabilities. No training or fine-tuning required!
-
----
+[📖 How It Works in the reference](docs/REFERENCE.md#-how-it-works).
 
 ## 💡 Tips for Best Results
 
-### Audio Quality
-- ✅ Use clear, high-quality audio (no background noise)
-- ✅ Single speaker only
-- ✅ 10-30 seconds of audio is ideal
-- ✅ Normal speaking pace and volume
-- ✅ WAV format recommended (MP3/FLAC also work)
+[💡 Tips for Best Results in the reference](docs/REFERENCE.md#-tips-for-best-results).
 
-### Text Generation
-- ✅ Natural sentence structure works best
-- ✅ Proper punctuation improves prosody
-- ✅ Avoid very long sentences (split them up)
-- ✅ Test with different texts for variety
+<a id="audio-quality"></a>
+[Audio Quality](docs/REFERENCE.md#audio-quality)
 
----
+<a id="text-generation"></a>
+[Text Generation](docs/REFERENCE.md#text-generation)
 
 ## 📁 Project Structure
 
-```
-EasyVoiceClone/
-├── easy_clone.sh           # Main script (simplest usage)
-├── clone_with_xtts.sh      # Advanced script (more options)
-├── requirements.txt        # Python dependencies
-├── data/                   # Input audio files
-├── output/                 # Generated audio files
-└── models/                 # Downloaded models cache
-```
-
----
+[📁 Project Structure in the reference](docs/REFERENCE.md#-project-structure).
 
 ## 🎯 Examples
 
-### Example 1: Quick Test
+[🎯 Examples in the reference](docs/REFERENCE.md#-examples).
 
-Use a recording of your own voice or one you have explicit permission to use.
+<a id="example-1-quick-test"></a>
+[Example 1: Quick Test](docs/REFERENCE.md#example-1-quick-test)
 
-```bash
-./easy_clone.sh "path/to/my recording.wav" "This is a test"
-```
+<a id="example-2-custom-output"></a>
+[Example 2: Custom Output](docs/REFERENCE.md#example-2-custom-output)
 
-### Example 2: Custom Output
-```bash
-./clone_with_xtts.sh my_voice.wav "Welcome to my podcast!" output/intro.wav
-```
+<a id="example-3-batch-processing"></a>
+[Example 3: Batch Processing](docs/REFERENCE.md#example-3-batch-processing)
 
-### Example 3: Batch Processing
-```bash
-# Clone multiple texts with same voice
-for text in "Hello" "Goodbye" "Thank you"; do
-    ./easy_clone.sh voice.wav "$text"
-done
-```
-
-### Example 4: Different Languages
-```bash
-# English
-./easy_clone.sh voice.wav "Hello world"
-
-# Spanish
-./easy_clone.sh voice.wav "Hola mundo"
-
-# French
-./easy_clone.sh voice.wav "Bonjour le monde"
-```
-
----
+<a id="example-4-different-languages"></a>
+[Example 4: Different Languages](docs/REFERENCE.md#example-4-different-languages)
 
 ## ⚙️ Configuration
 
-### GPU Acceleration
+[⚙️ Configuration in the reference](docs/REFERENCE.md#-configuration).
 
-To enable GPU (if available), edit the scripts and change:
-
-```python
-tts = TTS('...', gpu=False)
-# To:
-tts = TTS('...', gpu=True)
-```
-
----
+<a id="gpu-acceleration"></a>
+[GPU Acceleration](docs/REFERENCE.md#gpu-acceleration)
 
 ## 🔧 Troubleshooting
 
-### First run is slow?
-**Normal!** The first run downloads the XTTS-v2 model (~1.9GB). Subsequent runs are fast.
+[🔧 Troubleshooting in the reference](docs/REFERENCE.md#-troubleshooting).
 
-### Audio sounds robotic?
-- Check reference audio quality
-- Use 15-30 seconds of reference audio (not too short)
-- Ensure single speaker with no background noise
+<a id="first-run-is-slow"></a>
+[First run is slow?](docs/REFERENCE.md#first-run-is-slow)
 
-### Installation errors?
-```bash
-# Reinstall in clean environment
-rm -rf venv
-python3 -m venv venv
-source venv/bin/activate
-pip install --upgrade pip
-pip install -r requirements.txt
-```
+<a id="audio-sounds-robotic"></a>
+[Audio sounds robotic?](docs/REFERENCE.md#audio-sounds-robotic)
 
-### Model download fails?
-- Check internet connection
-- Restart the script (downloads resume automatically)
-- Models are cached in `~/.local/share/tts/`
+<a id="installation-errors"></a>
+[Installation errors?](docs/REFERENCE.md#installation-errors)
 
----
+<a id="model-download-fails"></a>
+[Model download fails?](docs/REFERENCE.md#model-download-fails)
 
 ## 📊 Performance
 
-| Metric | Value |
-|--------|-------|
-| Model Size | 1.9 GB (one-time download) |
-| First Run | ~2-3 minutes (model download) |
-| Subsequent Runs | ~5-10 seconds per sentence |
-| Audio Quality | 22kHz, 16-bit WAV |
-| Languages | 16+ languages supported |
-
----
+[📊 Performance in the reference](docs/REFERENCE.md#-performance).
 
 ## ❓ FAQ
 
