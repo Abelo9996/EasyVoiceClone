@@ -130,7 +130,7 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
       });
 
       setProgress(100);
-      setProgressText('Extraction complete!');
+      setProgressText(`Extraction complete. ${response.data.total_chunks} text chunks available.`);
       
       // Add assistant response with extracted data
       const assistantMessage = {
@@ -150,11 +150,11 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
         timestamp: new Date().toLocaleTimeString()
       };
       setHistory(prev => [...prev, errorMessage]);
-      toast.error(error.response?.data?.error || 'Failed to extract PDF');
+      setProgressText(errorMessage.error);
+      toast.error(errorMessage.error);
     } finally {
       setProcessing(false);
       setProgress(0);
-      setProgressText('');
     }
   };
 
@@ -648,7 +648,7 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
           </div>
           
           <div className="sr-only" role="status">
-            {processing ? progressText : ''}
+            {progressText}
           </div>
           {/* Progress Bar */}
           {processing && progress > 0 && (

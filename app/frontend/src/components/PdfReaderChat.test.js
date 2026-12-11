@@ -46,6 +46,7 @@ test('the keyboard PDF chooser accepts a PDF without a reported MIME type', asyn
     expect(container.querySelector('[role="progressbar"]').getAttribute('aria-valuenow')).toBe('30');
     await act(async () => complete({ data: { total_chunks: 0, total_chars: 0, chunks: [] } }));
     expect(container.querySelector('[role="progressbar"]')).toBeNull();
+    expect(container.querySelector('[role="status"]').textContent).toBe('Extraction complete. 0 text chunks available.');
   } finally {
     act(() => root.unmount());
     localStorage.removeItem('pdfReaderHistory');
