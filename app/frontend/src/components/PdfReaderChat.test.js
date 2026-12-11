@@ -17,6 +17,7 @@ test('the keyboard PDF chooser accepts a PDF without a reported MIME type', asyn
   document.body.appendChild(container);
   const root = createRoot(container);
   try {
+    localStorage.setItem('pdfReaderHistory', '{incomplete');
     axios.get.mockResolvedValue({ data: { languages: [] } });
     axios.post.mockResolvedValue({ data: { total_chunks: 0, total_chars: 0, chunks: [] } });
     await act(async () => root.render(<PdfReaderChat voices={[]} />));
@@ -42,6 +43,7 @@ test('the keyboard PDF chooser accepts a PDF without a reported MIME type', asyn
     expect(container.querySelector('#pdf-upload-detail').textContent).toContain(pdf.name);
   } finally {
     act(() => root.unmount());
+    localStorage.removeItem('pdfReaderHistory');
     container.remove();
     delete global.IS_REACT_ACT_ENVIRONMENT;
     if (scrollIntoView) HTMLElement.prototype.scrollIntoView = scrollIntoView;

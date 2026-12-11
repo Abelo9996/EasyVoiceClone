@@ -27,9 +27,13 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
     { code: 'hu', name: 'Hungarian' }
   ]);
   const [history, setHistory] = useState(() => {
-    // Load history from localStorage on component mount
-    const saved = localStorage.getItem('pdfReaderHistory');
-    return saved ? JSON.parse(saved) : [];
+    try {
+      const saved = localStorage.getItem('pdfReaderHistory');
+      const restored = saved ? JSON.parse(saved) : [];
+      return Array.isArray(restored) ? restored : [];
+    } catch {
+      return [];
+    }
   });
   const [processing, setProcessing] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -52,7 +56,11 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
 
   // Saves history to localStorage whenever it changes
   useEffect(() => {
-    localStorage.setItem('pdfReaderHistory', JSON.stringify(history));
+    try {
+      localStorage.setItem('pdfReaderHistory', JSON.stringify(history));
+    } catch {
+      // Keep this session usable when browser storage is full or disabled.
+    }
   }, [history]);
 
   useEffect(() => {
