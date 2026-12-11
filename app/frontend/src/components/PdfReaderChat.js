@@ -72,16 +72,15 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
     }
   };
 
-  const onDrop = async (acceptedFiles) => {
-    if (acceptedFiles.length > 0) {
-      const file = acceptedFiles[0];
-      if (file.type === 'application/pdf') {
-        setCurrentPdf(file);
-        await handlePdfUpload(file);
-      } else {
-        toast.error('Please upload a PDF file');
-      }
+  const onDrop = async ([file], rejectedFiles) => {
+    if (!file) {
+      if (rejectedFiles.length) toast.error('Choose one PDF file.');
+      return;
     }
+    // The file picker already checks MIME type or extension. Some browsers omit
+    // the MIME type for valid PDFs. The extraction endpoint validates the file.
+    setCurrentPdf(file);
+    await handlePdfUpload(file);
   };
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -444,7 +443,7 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
                       <div className="max-w-3xl">
                         <div className="bg-blue-600 text-white rounded-lg px-4 py-3 shadow">
                           <div className="font-medium">📤 Uploaded PDF</div>
-                          <div className="text-sm mt-1">{message.filename}</div>
+                          <div className="text-sm mt-1 break-all">{message.filename}</div>
                           <div className="text-xs mt-2 opacity-75">
                             Method: {message.chunkMethod} | Max: {message.maxChars} chars
                           </div>

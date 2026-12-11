@@ -2,17 +2,23 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { act } from 'react-dom/test-utils';
 import PdfReaderChat from './PdfReaderChat';
+import axios from 'axios';
 
 jest.mock('axios', () => ({
-  get: jest.fn().mockResolvedValue({ data: { languages: [] } })
+  get: jest.fn(),
+  post: jest.fn()
 }));
 
-test('the named PDF file chooser can be activated using Enter', async () => {
+test('the keyboard PDF chooser accepts a PDF without a reported MIME type', async () => {
+  const scrollIntoView = HTMLElement.prototype.scrollIntoView;
+  HTMLElement.prototype.scrollIntoView = jest.fn();
   global.IS_REACT_ACT_ENVIRONMENT = true;
   const container = document.createElement('div');
   document.body.appendChild(container);
   const root = createRoot(container);
   try {
+    axios.get.mockResolvedValue({ data: { languages: [] } });
+    axios.post.mockResolvedValue({ data: { total_chunks: 0, total_chars: 0, chunks: [] } });
     await act(async () => root.render(<PdfReaderChat voices={[]} />));
     const chooser = container.querySelector('[role="button"][aria-label="Choose a PDF file"]');
     expect(chooser).not.toBeNull();
@@ -28,9 +34,17 @@ test('the named PDF file chooser can be activated using Enter', async () => {
       }));
     });
     expect(click).toHaveBeenCalledTimes(1);
+
+    const pdf = new File(['%PDF-1.4'], 'lesson-' + 'notes'.repeat(25) + '.pdf');
+    Object.defineProperty(input, 'files', { value: [pdf] });
+    await act(async () => input.dispatchEvent(new Event('change', { bubbles: true })));
+    expect(axios.post).toHaveBeenCalledWith('/api/pdf/extract', expect.any(FormData), expect.any(Object));
+    expect(container.querySelector('#pdf-upload-detail').textContent).toContain(pdf.name);
   } finally {
     act(() => root.unmount());
     container.remove();
     delete global.IS_REACT_ACT_ENVIRONMENT;
+    if (scrollIntoView) HTMLElement.prototype.scrollIntoView = scrollIntoView;
+    else delete HTMLElement.prototype.scrollIntoView;
   }
 });
