@@ -47,6 +47,11 @@ try:
         page.keyboard.press("End")
         expect(reader_voice).to_have_value("1")
         assert reader_voice.evaluate("(e) => e.getBoundingClientRect().right <= innerWidth")
+        upload = page.get_by_role("button", name="Choose a PDF file")
+        upload.focus()
+        expect(upload).to_be_focused()
+        with page.expect_file_chooser():
+            page.keyboard.press("Enter")
         translation = page.get_by_role("combobox", name="Translate To")
         translation.select_option("es")
         for control in page.locator("select, input[type=range]").all():

@@ -615,8 +615,8 @@ function PdfReaderChat({ voices, onVoicesUpdate }) {
         {/* Upload Area */}
         <div className="border-t border-gray-200 bg-white p-4">
           <div
-            {...getRootProps()}
-            className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${
+            {...getRootProps({ role: 'button', 'aria-label': 'Choose a PDF file', 'aria-disabled': processing })}
+            className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 ${
               isDragActive
                 ? 'border-blue-500 bg-blue-50'
                 : 'border-gray-300 hover:border-blue-400'
